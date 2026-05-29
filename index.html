@@ -6,167 +6,157 @@
 <title>FIRE 財務自由試算儀表板</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500&family=Noto+Sans+TC:wght@300;400;500&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap');
 :root {
-  --bg:#0f0f11; --surface:#17171a; --surface2:#1e1e22; --surface3:#242428;
-  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
-  --text:#f0ede8; --text2:#8a8680; --text3:#5a5855;
-  --green:#4eca8b; --green-dim:rgba(78,202,139,0.12); --green-border:rgba(78,202,139,0.3);
-  --amber:#f0a500; --amber-dim:rgba(240,165,0,0.12); --amber-border:rgba(240,165,0,0.3);
-  --red:#e05555; --red-dim:rgba(224,85,85,0.12); --red-border:rgba(224,85,85,0.3);
-  --blue:#5b9cf6; --blue-dim:rgba(91,156,246,0.12);
+  --bg:#0f0f11; --surface:#17171a; --surface2:#1e1e22; --surface3:#2a2a2f;
+  --border:rgba(255,255,255,0.10); --border2:rgba(255,255,255,0.18);
+  --text:#ffffff; --text2:#d0cdc8; --text3:#a09d98;
+  --green:#4eca8b; --green-dim:rgba(78,202,139,0.13); --green-b:rgba(78,202,139,0.35);
+  --amber:#f0a500; --amber-dim:rgba(240,165,0,0.13); --amber-b:rgba(240,165,0,0.35);
+  --red:#e05555; --red-dim:rgba(224,85,85,0.13); --red-b:rgba(224,85,85,0.35);
+  --blue:#5b9cf6; --blue-dim:rgba(91,156,246,0.13);
   --accent:#4eca8b;
-  --radius:10px; --radius-sm:7px;
+  --r:10px; --rs:7px;
+  --base:15px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-weight:300;min-height:100vh;padding:0;}
+html{font-size:var(--base);}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-weight:400;min-height:100vh;}
 .mono{font-family:'DM Mono',monospace;}
 
-/* ── TOP BAR ── */
-.topbar{
-  display:flex;align-items:center;gap:1rem;
-  padding:1rem 2rem;
-  border-bottom:1px solid var(--border);
-  background:var(--surface);
-  position:sticky;top:0;z-index:100;
-}
-.topbar h1{font-size:.9rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);}
-.topbar .badge{font-size:.65rem;padding:2px 8px;border:1px solid var(--accent);color:var(--accent);border-radius:20px;}
-.topbar-right{margin-left:auto;display:flex;gap:.75rem;align-items:center;}
-.btn{
-  font-family:'Noto Sans TC',sans-serif;font-size:.72rem;font-weight:400;
-  padding:6px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);
-  background:transparent;color:var(--text2);transition:all .15s;
-}
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;gap:1rem;padding:.875rem 1.75rem;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:100;}
+.topbar h1{font-size:.95rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--text);}
+.badge{font-size:.7rem;padding:2px 9px;border:1px solid var(--accent);color:var(--accent);border-radius:20px;}
+.fx-pill{font-size:.72rem;font-family:'DM Mono',monospace;padding:3px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:20px;color:var(--text2);}
+.fx-pill span{color:var(--amber);}
+.topbar-right{margin-left:auto;display:flex;gap:.6rem;align-items:center;}
+.btn{font-family:'Noto Sans TC',sans-serif;font-size:.78rem;font-weight:400;padding:6px 15px;border-radius:6px;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);transition:all .15s;}
 .btn:hover{background:var(--surface2);color:var(--text);}
 .btn.primary{border-color:var(--accent);color:var(--accent);}
 .btn.primary:hover{background:var(--green-dim);}
-.btn.danger{border-color:var(--red-border);color:var(--red);}
+.btn.danger{border-color:var(--red-b);color:var(--red);}
 .btn.danger:hover{background:var(--red-dim);}
 
 /* ── TABS ── */
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--surface);padding:0 2rem;}
-.tab{
-  font-size:.78rem;font-family:'Noto Sans TC',sans-serif;font-weight:400;
-  padding:.65rem 1.25rem;cursor:pointer;color:var(--text3);
-  border-bottom:2px solid transparent;transition:all .15s;background:transparent;border-top:none;border-left:none;border-right:none;
-}
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);padding:0 1.75rem;overflow-x:auto;}
+.tab{font-size:.82rem;font-family:'Noto Sans TC',sans-serif;font-weight:400;padding:.7rem 1.25rem;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all .15s;background:transparent;border-top:none;border-left:none;border-right:none;white-space:nowrap;}
 .tab:hover{color:var(--text2);}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
 
-/* ── MAIN LAYOUT ── */
-.main{max-width:1140px;margin:0 auto;padding:1.5rem 1.5rem;}
-.page{display:none;}
-.page.active{display:block;}
-
-/* ── GRID ── */
+/* ── LAYOUT ── */
+.main{max-width:1160px;margin:0 auto;padding:1.5rem 1.5rem;}
+.page{display:none;} .page.active{display:block;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;}
 @media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr;}}
-@media(max-width:900px){.grid3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.grid3{grid-template-columns:repeat(2,1fr);}.grid4{grid-template-columns:repeat(2,1fr);}}
 
 /* ── PANEL ── */
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;}
-.panel-title{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;}
+.panel-title{font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;font-weight:500;}
+.section-gap{margin-bottom:1rem;}
 
 /* ── METRIC CARD ── */
-.mcard{background:var(--surface2);border-radius:var(--radius-sm);padding:.875rem 1rem;}
-.mlabel{font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:.3rem;}
-.mval{font-family:'DM Mono',monospace;font-size:1.2rem;font-weight:500;}
+.mcard{background:var(--surface2);border-radius:var(--rs);padding:.9rem 1rem;}
+.mlabel{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:.3rem;font-weight:500;}
+.mval{font-family:'DM Mono',monospace;font-size:1.25rem;font-weight:500;color:var(--text);}
 .mval.green{color:var(--green);} .mval.amber{color:var(--amber);} .mval.red{color:var(--red);} .mval.blue{color:var(--blue);}
 
-/* ── INPUT FIELDS ── */
-.field-group{margin-bottom:1.25rem;}
+/* ── FIELDS ── */
+.field-group{margin-bottom:1rem;}
 .field-group:last-child{margin-bottom:0;}
-.field-label{font-size:.72rem;color:var(--text2);margin-bottom:.4rem;display:block;}
-.field-label span{font-size:.65rem;color:var(--text3);margin-left:.4rem;}
-.field-row{display:flex;align-items:center;gap:.75rem;}
-.field-input{
-  background:var(--surface2);border:1px solid var(--border2);
-  border-radius:var(--radius-sm);padding:.55rem .875rem;
-  color:var(--text);font-family:'DM Mono',monospace;font-size:.88rem;
-  width:100%;outline:none;transition:border-color .15s;
-}
+.field-label{font-size:.8rem;color:var(--text2);margin-bottom:.4rem;display:block;font-weight:500;}
+.field-label small{font-size:.7rem;color:var(--text3);font-weight:400;margin-left:.3rem;}
+.field-row{display:flex;align-items:center;gap:.5rem;}
+.field-input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rs);padding:.55rem .875rem;color:var(--text);font-family:'DM Mono',monospace;font-size:.9rem;width:100%;outline:none;transition:border-color .15s;}
 .field-input:focus{border-color:var(--accent);}
-.field-unit{font-size:.72rem;color:var(--text3);white-space:nowrap;}
-.field-hint{font-size:.65rem;color:var(--text3);margin-top:.3rem;line-height:1.5;}
+.field-unit{font-size:.78rem;color:var(--text2);white-space:nowrap;font-weight:500;min-width:2.5rem;}
+.field-hint{font-size:.7rem;color:var(--text3);margin-top:.3rem;line-height:1.6;}
 
-/* ── SECTION ── */
-.section-gap{margin-bottom:1.5rem;}
-.section-title{font-size:.72rem;font-weight:500;color:var(--text2);margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+/* ── SECTION TITLE ── */
+.section-title{font-size:.8rem;font-weight:700;color:var(--text2);margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
 
 /* ── SLIDERS ── */
-.slider-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.65rem;}
-.slider-row label{font-size:.75rem;color:var(--text2);min-width:110px;}
-.slider-row input[type=range]{
-  flex:1;-webkit-appearance:none;height:3px;
-  background:var(--border2);border-radius:2px;outline:none;cursor:pointer;
-}
-.slider-row input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
-  background:var(--accent);cursor:pointer;
-}
-.slider-val{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--accent);min-width:58px;text-align:right;}
+.slider-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.7rem;}
+.slider-row label{font-size:.82rem;color:var(--text2);min-width:120px;font-weight:500;}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer;}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);cursor:pointer;}
+.slider-val{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--accent);min-width:62px;text-align:right;font-weight:500;}
 
 /* ── PROGRESS ── */
 .progress-wrap{margin-bottom:1rem;}
-.progress-meta{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text3);margin-bottom:.4rem;}
-.progress-track{height:6px;background:var(--border2);border-radius:3px;overflow:hidden;}
-.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .5s ease;}
+.progress-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--text2);margin-bottom:.4rem;font-weight:500;}
+.progress-track{height:7px;background:var(--border2);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .5s ease;}
 
 /* ── CHART ── */
 .chart-wrap{position:relative;width:100%;height:240px;}
+.chart-wrap-tall{position:relative;width:100%;height:280px;}
 
 /* ── LEGEND ── */
-.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:.68rem;color:var(--text3);}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:.72rem;color:var(--text3);}
 .legend span{display:flex;align-items:center;gap:4px;}
 .ldot{width:8px;height:8px;border-radius:2px;display:inline-block;}
 
 /* ── RISK ── */
 .risk-item{display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.8rem;}
-.risk-badge{font-size:.6rem;padding:2px 7px;border-radius:20px;font-weight:500;flex-shrink:0;margin-top:2px;letter-spacing:.04em;}
-.risk-badge.mid{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-border);}
-.risk-badge.low{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border);}
-.risk-title{font-size:.78rem;color:var(--text);margin-bottom:2px;}
-.risk-note{font-size:.68rem;color:var(--text3);line-height:1.5;}
+.risk-badge{font-size:.65rem;padding:2px 8px;border-radius:20px;font-weight:700;flex-shrink:0;margin-top:2px;letter-spacing:.04em;}
+.risk-badge.mid{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber-b);}
+.risk-badge.low{background:var(--green-dim);color:var(--green);border:1px solid var(--green-b);}
+.risk-title{font-size:.82rem;color:var(--text);margin-bottom:2px;font-weight:500;}
+.risk-note{font-size:.73rem;color:var(--text3);line-height:1.6;}
 
 /* ── ASSET TABLE ── */
-.asset-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.8rem;}
+.asset-row{display:flex;justify-content:space-between;padding:.48rem 0;border-bottom:1px solid var(--border);font-size:.85rem;}
 .asset-row:last-child{border-bottom:none;}
 .asset-row .ak{color:var(--text2);}
-.asset-row .av{font-family:'DM Mono',monospace;font-size:.85rem;}
+.asset-row .av{font-family:'DM Mono',monospace;font-size:.9rem;color:var(--text);}
 .asset-row.total{padding-top:.75rem;margin-top:.25rem;}
-.asset-row.total .ak{color:var(--text);font-weight:500;}
-.asset-row.total .av{color:var(--green);font-size:1rem;}
-
-/* ── TOAST ── */
-.toast{
-  position:fixed;bottom:2rem;right:2rem;
-  background:var(--surface2);border:1px solid var(--border2);
-  border-radius:var(--radius-sm);padding:.75rem 1.25rem;
-  font-size:.78rem;color:var(--text);
-  opacity:0;pointer-events:none;transition:opacity .3s;z-index:999;
-}
-.toast.show{opacity:1;}
-
-/* ── DIVIDER ── */
-hr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+.asset-row.total .ak{color:var(--text);font-weight:700;}
+.asset-row.total .av{color:var(--green);font-size:1.05rem;}
 
 /* ── CREDIT BOX ── */
-.credit-result{background:var(--surface2);border-radius:var(--radius-sm);padding:1rem;margin-top:1rem;}
-.credit-line{display:flex;justify-content:space-between;font-size:.78rem;padding:.3rem 0;border-bottom:1px solid var(--border);}
-.credit-line:last-child{border-bottom:none;font-weight:500;padding-top:.6rem;}
+.credit-result{background:var(--surface2);border-radius:var(--rs);padding:1rem;margin-top:1rem;}
+.credit-line{display:flex;justify-content:space-between;font-size:.82rem;padding:.35rem 0;border-bottom:1px solid var(--border);}
+.credit-line:last-child{border-bottom:none;font-weight:700;padding-top:.6rem;}
 .ck{color:var(--text2);}
-.cv{font-family:'DM Mono',monospace;}
+.cv{font-family:'DM Mono',monospace;color:var(--text);}
+
+/* ── CUSTOM ASSETS ── */
+.custom-asset-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;}
+.custom-asset-row .field-input{flex:1;}
+.custom-asset-name{width:120px;flex-shrink:0;}
+.btn-icon{width:30px;height:30px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .15s;flex-shrink:0;}
+.btn-icon:hover{background:var(--red-dim);color:var(--red);border-color:var(--red-b);}
+.btn-add{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--accent);cursor:pointer;padding:.4rem 0;background:transparent;border:none;font-family:'Noto Sans TC',sans-serif;font-weight:500;}
+.btn-add:hover{color:var(--green);}
+
+/* ── INCOME TABLE ── */
+.income-row{display:grid;grid-template-columns:100px 1fr 1fr 1fr 30px;gap:.5rem;align-items:center;margin-bottom:.5rem;}
+.income-header{font-size:.7rem;color:var(--text3);font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.income-year-badge{font-family:'DM Mono',monospace;font-size:.82rem;color:var(--text2);text-align:center;}
+
+/* ── FIRE TARGET OVERRIDE ── */
+.fire-target-row{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;}
+.fire-target-row .field-input{max-width:140px;}
+.override-toggle{font-size:.75rem;color:var(--text3);cursor:pointer;display:flex;align-items:center;gap:.4rem;user-select:none;}
+.override-toggle input{accent-color:var(--accent);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rs);padding:.75rem 1.25rem;font-size:.82rem;color:var(--text);opacity:0;pointer-events:none;transition:opacity .3s;z-index:999;}
+.toast.show{opacity:1;}
+
+hr.div{border:none;border-top:1px solid var(--border);margin:.875rem 0;}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <h1>FIRE 財務自由儀表板</h1>
-  <span class="badge">公開版 v1</span>
+  <span class="badge">v2</span>
+  <div class="fx-pill" id="fx-display">USD/TWD <span id="fx-rate">載入中…</span></div>
   <div class="topbar-right">
     <button class="btn primary" onclick="saveData()">儲存資料</button>
     <button class="btn danger" onclick="resetData()">重置預設</button>
@@ -176,6 +166,7 @@ hr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
 <div class="tabs">
   <button class="tab active" onclick="switchTab('dashboard',this)">儀表板</button>
   <button class="tab" onclick="switchTab('input',this)">資產輸入</button>
+  <button class="tab" onclick="switchTab('income',this)">收入記錄</button>
   <button class="tab" onclick="switchTab('credit',this)">信貸試算</button>
   <button class="tab" onclick="switchTab('model',this)">FIRE 模型</button>
   <button class="tab" onclick="switchTab('guide',this)">使用說明</button>
@@ -183,16 +174,14 @@ hr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
 
 <div class="main">
 
-<!-- ══════════════════ DASHBOARD ══════════════════ -->
+<!-- ══ DASHBOARD ══ -->
 <div id="page-dashboard" class="page active">
   <div class="grid4" style="margin-bottom:1rem;" id="dash-top"></div>
-
-  <div class="progress-wrap panel" style="margin-bottom:1rem;">
+  <div class="panel section-gap">
     <div class="panel-title">FIRE 進度</div>
-    <div class="progress-meta"><span id="dash-progress-label">目前進度</span><span id="dash-pct">—</span></div>
+    <div class="progress-meta"><span id="dash-progress-label">目前進度</span><span id="dash-pct" style="font-family:'DM Mono',monospace;font-weight:700;">—</span></div>
     <div class="progress-track"><div class="progress-fill" id="dash-bar" style="width:0%"></div></div>
   </div>
-
   <div class="grid2" style="margin-bottom:1rem;">
     <div class="panel">
       <div class="panel-title">資產配置快照</div>
@@ -204,12 +193,11 @@ hr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
         <span><span class="ldot" style="background:#5b9cf6"></span>樂觀(+2%)</span>
         <span><span class="ldot" style="background:#4eca8b"></span>基準</span>
         <span><span class="ldot" style="background:#e05555"></span>保守(-2%)</span>
-        <span><span style="display:inline-block;width:14px;height:2px;background:#3a3835;margin-top:3px"></span>目標</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="display:inline-block;width:14px;height:2px;background:#5a5855;"></span>目標</span>
       </div>
-      <div class="chart-wrap"><canvas id="dashChart" role="img" aria-label="三情境資產成長預測">資產成長預測圖。</canvas></div>
+      <div class="chart-wrap"><canvas id="dashChart"></canvas></div>
     </div>
   </div>
-
   <div class="grid2">
     <div class="panel">
       <div class="panel-title">失業壓力測試</div>
@@ -222,322 +210,536 @@ hr{border:none;border-top:1px solid var(--border);margin:1rem 0;}
   </div>
 </div>
 
-<!-- ══════════════════ INPUT ══════════════════ -->
+<!-- ══ INPUT ══ -->
 <div id="page-input" class="page">
   <div class="grid2">
     <div>
       <div class="panel section-gap">
         <div class="panel-title">基本資訊</div>
         <div class="field-group">
-          <label class="field-label">目前年齡 <span>歲</span></label>
-          <input class="field-input" type="number" id="in-age" min="20" max="70" value="35">
+          <label class="field-label">目前年齡</label>
+          <div class="field-row"><input class="field-input" type="number" id="in-age" min="20" max="70" value="35"><span class="field-unit">歲</span></div>
         </div>
         <div class="field-group">
-          <label class="field-label">退休目標年齡 <span>歲</span></label>
-          <input class="field-input" type="number" id="in-retire" min="30" max="80" value="50">
+          <label class="field-label">退休目標年齡</label>
+          <div class="field-row"><input class="field-input" type="number" id="in-retire" min="30" max="80" value="50"><span class="field-unit">歲</span></div>
         </div>
         <div class="field-group">
-          <label class="field-label">每月生活支出 <span>萬元</span></label>
-          <input class="field-input" type="number" id="in-exp" step="0.1" min="0.1" value="0.8">
-          <div class="field-hint">退休後每月預計花費，建議保守估計</div>
+          <label class="field-label">每月生活支出 <small>退休後</small></label>
+          <div class="field-row"><input class="field-input" type="number" id="in-exp" step="0.1" min="0.1" value="0.8"><span class="field-unit">萬元</span></div>
+          <div class="field-hint">保守估計，建議比現在多10–20%</div>
         </div>
         <div class="field-group">
-          <label class="field-label">每月新增儲蓄 <span>萬元</span></label>
-          <input class="field-input" type="number" id="in-save" step="0.1" min="0" value="0.6">
+          <label class="field-label">每月新增儲蓄</label>
+          <div class="field-row"><input class="field-input" type="number" id="in-save" step="0.1" min="0" value="0.6"><span class="field-unit">萬元</span></div>
         </div>
       </div>
-
       <div class="panel section-gap">
         <div class="panel-title">投資參數</div>
         <div class="field-group">
-          <label class="field-label">預期年投資報酬率 <span>%</span></label>
-          <input class="field-input" type="number" id="in-ret" step="0.1" min="0" max="20" value="7.0">
-          <div class="field-hint">台股長期約 8–10%，保守可用 6–7%</div>
+          <label class="field-label">預期年投資報酬率</label>
+          <div class="field-row"><input class="field-input" type="number" id="in-ret" step="0.1" min="0" max="20" value="7.0"><span class="field-unit">%</span></div>
+          <div class="field-hint">台股長期約 8–10%，保守用 6–7%</div>
         </div>
         <div class="field-group">
-          <label class="field-label">安全提領率 SWR <span>%</span></label>
-          <input class="field-input" type="number" id="in-swr" step="0.1" min="2" max="6" value="4.0">
-          <div class="field-hint">4% 法則為常見基準；退休超過 30 年建議用 3.5%</div>
+          <label class="field-label">安全提領率 SWR</label>
+          <div class="field-row"><input class="field-input" type="number" id="in-swr" step="0.1" min="2" max="6" value="4.0"><span class="field-unit">%</span></div>
+          <div class="field-hint">4% 為常見基準；退休超過 30 年建議 3.5%</div>
+        </div>
+        <hr class="div">
+        <div class="panel-title" style="margin-top:.5rem;">FIRE 目標金額</div>
+        <label class="override-toggle" style="margin-bottom:.6rem;">
+          <input type="checkbox" id="override-toggle" onchange="toggleOverride()">
+          手動設定目標金額（否則自動由月支出÷SWR計算）
+        </label>
+        <div id="override-row" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">自訂 FIRE 目標</label>
+            <div class="field-row"><input class="field-input" type="number" id="in-fire-target" step="1" min="0" value="2400"><span class="field-unit">萬元</span></div>
+          </div>
+        </div>
+        <div id="auto-target-display" style="font-size:.82rem;color:var(--text2);padding:.3rem 0;">
+          自動計算目標：<span id="auto-target-val" style="font-family:'DM Mono',monospace;color:var(--green);font-weight:700;">—</span> 萬元
         </div>
       </div>
     </div>
-
     <div>
       <div class="panel section-gap">
         <div class="panel-title">資產明細</div>
-        <div class="section-title">流動資產（萬元）</div>
+        <div class="section-title">流動資產</div>
         <div class="field-group">
-          <label class="field-label">台幣現金／活存</label>
-          <input class="field-input" type="number" id="in-cash" step="0.1" min="0" value="7.07">
+          <label class="field-label">台幣現金 / 活存</label>
+          <div class="field-row"><input class="field-input" type="number" id="in-cash" step="0.01" min="0" value="7.07"><span class="field-unit">萬元</span></div>
         </div>
         <div class="field-group">
-          <label class="field-label">台股（個人名下）</label>
-          <input class="field-input" type="number" id="in-tw" step="0.1" min="0" value="39.8">
-          <div class="field-hint">若有信貸共投，請填扣除信貸部位後的個人台股</div>
+          <label class="field-label">台股（個人名下）<small>扣除信貸部位</small></label>
+          <div class="field-row"><input class="field-input" type="number" id="in-tw" step="0.01" min="0" value="39.8"><span class="field-unit">萬元</span></div>
         </div>
         <div class="field-group">
-          <label class="field-label">美股（換算台幣）</label>
-          <input class="field-input" type="number" id="in-us" step="0.1" min="0" value="10.2">
+          <label class="field-label">美股</label>
+          <div class="field-row">
+            <input class="field-input" type="number" id="in-us-usd" step="0.01" min="0" value="3278" oninput="updateUSConvert()">
+            <span class="field-unit">美元</span>
+          </div>
+          <div class="field-hint">≈ <span id="us-twd-display" style="color:var(--green);font-family:'DM Mono',monospace;font-weight:700;">—</span> 萬元台幣（依即時匯率換算）</div>
         </div>
         <div class="field-group">
           <label class="field-label">債券</label>
-          <input class="field-input" type="number" id="in-bond" step="0.1" min="0" value="2.7">
+          <div class="field-row"><input class="field-input" type="number" id="in-bond" step="0.01" min="0" value="2.7"><span class="field-unit">萬元</span></div>
         </div>
         <div class="field-group">
           <label class="field-label">共同存款</label>
-          <input class="field-input" type="number" id="in-joint" step="0.1" min="0" value="3.8">
+          <div class="field-row"><input class="field-input" type="number" id="in-joint" step="0.01" min="0" value="3.8"><span class="field-unit">萬元</span></div>
         </div>
-        <hr>
-        <div class="section-title">非流動資產（萬元）</div>
+        <hr class="div">
+        <div class="section-title">非流動資產</div>
         <div class="field-group">
           <label class="field-label">房產（成本或市值）</label>
-          <input class="field-input" type="number" id="in-prop" step="0.1" min="0" value="11.12">
+          <div class="field-row"><input class="field-input" type="number" id="in-prop" step="0.01" min="0" value="11.12"><span class="field-unit">萬元</span></div>
         </div>
         <div class="field-group">
           <label class="field-label">儲蓄險 / 其他</label>
-          <input class="field-input" type="number" id="in-other" step="0.1" min="0" value="0">
+          <div class="field-row"><input class="field-input" type="number" id="in-other" step="0.01" min="0" value="0"><span class="field-unit">萬元</span></div>
         </div>
-        <hr>
-        <div class="section-title">信貸共投個人份額（萬元）</div>
+        <hr class="div">
+        <div class="section-title">信貸共投個人份額</div>
         <div class="field-group">
-          <label class="field-label">個人份額淨值 <span>可從「信貸試算」頁計算</span></label>
-          <input class="field-input" type="number" id="in-credit" step="0.1" min="0" value="18.75">
-          <div class="field-hint">= (信貸市值 - 未償本金 - 總利息) ÷ 2</div>
+          <label class="field-label">個人份額淨值 <small>可至「信貸試算」頁計算</small></label>
+          <div class="field-row"><input class="field-input" type="number" id="in-credit" step="0.01" min="0" value="18.75"><span class="field-unit">萬元</span></div>
+          <div class="field-hint">= (市值 − 未償本金 − 總利息) ÷ 人數</div>
         </div>
+        <hr class="div">
+        <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+          自訂資產類型
+          <button class="btn-add" onclick="addCustomAsset()">＋ 新增資產</button>
+        </div>
+        <div id="custom-assets-container"></div>
       </div>
     </div>
   </div>
-  <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+  <div style="display:flex;justify-content:flex-end;margin-top:.75rem;">
     <button class="btn primary" onclick="saveData()">儲存並更新儀表板</button>
   </div>
 </div>
 
-<!-- ══════════════════ CREDIT ══════════════════ -->
+<!-- ══ INCOME ══ -->
+<div id="page-income" class="page">
+  <div class="grid2">
+    <div class="panel section-gap">
+      <div class="panel-title">每月收入記錄</div>
+      <div class="field-hint" style="margin-bottom:1rem;font-size:.8rem;color:var(--text2);">記錄每年度的月薪與獎金，追蹤調薪歷程。儲存後自動產生成長曲線。</div>
+      <div class="income-row income-header">
+        <span>年度</span><span>月薪</span><span>年度獎金</span><span>年收入</span><span></span>
+      </div>
+      <div id="income-rows-container"></div>
+      <button class="btn-add" style="margin-top:.5rem;" onclick="addIncomeRow()">＋ 新增年度</button>
+    </div>
+    <div class="panel">
+      <div class="panel-title">年收入成長曲線</div>
+      <div class="chart-wrap-tall"><canvas id="incomeChart"></canvas></div>
+      <div id="income-stats" style="margin-top:1rem;"></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:.75rem;">
+    <button class="btn primary" onclick="saveData()">儲存收入記錄</button>
+  </div>
+</div>
+
+<!-- ══ CREDIT ══ -->
 <div id="page-credit" class="page">
   <div class="grid2">
     <div class="panel">
       <div class="panel-title">信貸基本資料</div>
-      <div class="field-group">
-        <label class="field-label">借款總額 <span>萬元</span></label>
-        <input class="field-input" type="number" id="cr-loan" step="0.1" value="35.3" oninput="calcCredit()">
-      </div>
-      <div class="field-group">
-        <label class="field-label">年利率 <span>%</span></label>
-        <input class="field-input" type="number" id="cr-rate" step="0.01" value="2.3" oninput="calcCredit()">
-      </div>
-      <div class="field-group">
-        <label class="field-label">貸款期數 <span>個月</span></label>
-        <input class="field-input" type="number" id="cr-term" value="84" oninput="calcCredit()">
-      </div>
-      <div class="field-group">
-        <label class="field-label">已還期數 <span>個月</span></label>
-        <input class="field-input" type="number" id="cr-paid" value="22" oninput="calcCredit()">
-        <div class="field-hint">從首次還款日至今的月數</div>
-      </div>
-      <div class="field-group">
-        <label class="field-label">目前持倉市值 <span>萬元（信貸投入部分）</span></label>
-        <input class="field-input" type="number" id="cr-mkt" step="0.1" value="67.6" oninput="calcCredit()">
-      </div>
-      <div class="field-group">
-        <label class="field-label">共同人數 <span>人</span></label>
-        <input class="field-input" type="number" id="cr-persons" min="1" max="10" value="2" oninput="calcCredit()">
-      </div>
+      <div class="field-group"><label class="field-label">借款總額</label><div class="field-row"><input class="field-input" type="number" id="cr-loan" step="0.1" value="35.3" oninput="calcCredit()"><span class="field-unit">萬元</span></div></div>
+      <div class="field-group"><label class="field-label">年利率</label><div class="field-row"><input class="field-input" type="number" id="cr-rate" step="0.01" value="2.3" oninput="calcCredit()"><span class="field-unit">%</span></div></div>
+      <div class="field-group"><label class="field-label">貸款期數</label><div class="field-row"><input class="field-input" type="number" id="cr-term" value="84" oninput="calcCredit()"><span class="field-unit">個月</span></div></div>
+      <div class="field-group"><label class="field-label">已還期數</label><div class="field-row"><input class="field-input" type="number" id="cr-paid" value="22" oninput="calcCredit()"><span class="field-unit">個月</span></div></div>
+      <div class="field-group"><label class="field-label">目前持倉市值</label><div class="field-row"><input class="field-input" type="number" id="cr-mkt" step="0.1" value="67.6" oninput="calcCredit()"><span class="field-unit">萬元</span></div></div>
+      <div class="field-group"><label class="field-label">共同人數</label><div class="field-row"><input class="field-input" type="number" id="cr-persons" min="1" max="10" value="2" oninput="calcCredit()"><span class="field-unit">人</span></div></div>
     </div>
-
     <div class="panel">
       <div class="panel-title">試算結果</div>
       <div class="credit-result" id="cr-result">請輸入左側數值</div>
-      <div style="margin-top:1rem;">
-        <button class="btn primary" onclick="applyCreditToInput()" style="width:100%;">將個人份額填入「資產輸入」</button>
-      </div>
-      <hr>
-      <div class="panel-title" style="margin-top:.5rem;">注意事項</div>
-      <div style="font-size:.72rem;color:var(--text3);line-height:1.8;">
+      <div style="margin-top:1rem;"><button class="btn primary" onclick="applyCreditToInput()" style="width:100%;">將個人份額填入「資產輸入」</button></div>
+      <hr class="div">
+      <div class="panel-title">注意事項</div>
+      <div style="font-size:.78rem;color:var(--text2);line-height:1.9;">
         <div>• 未實現損益為帳面數字，出場時才實現</div>
         <div>• 台股目前無資本利得稅</div>
-        <div>• 未償本金 = 銀行仍持有的借款，需先還清才是你的</div>
-        <div>• 總利息為精算值，實際請對照銀行對帳單</div>
+        <div>• 未償本金需先還清才是真實淨值</div>
+        <div>• 總利息為精算值，請對照銀行對帳單</div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════ MODEL ══════════════════ -->
+<!-- ══ MODEL ══ -->
 <div id="page-model" class="page">
   <div class="grid2">
     <div class="panel">
       <div class="panel-title">調整模型參數</div>
       <div id="model-sliders"></div>
-      <hr>
+      <hr class="div">
       <div class="grid2" id="model-metrics"></div>
     </div>
     <div class="panel">
-      <div class="panel-title">資產成長預測（詳細）</div>
+      <div class="panel-title">資產成長預測</div>
       <div class="legend">
         <span><span class="ldot" style="background:#5b9cf6"></span>樂觀(+2%)</span>
         <span><span class="ldot" style="background:#4eca8b"></span>基準</span>
         <span><span class="ldot" style="background:#e05555"></span>保守(-2%)</span>
-        <span><span style="display:inline-block;width:14px;height:2px;background:#3a3835;margin-top:3px"></span>目標</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="display:inline-block;width:14px;height:2px;background:#5a5855;"></span>目標</span>
       </div>
-      <div class="chart-wrap"><canvas id="modelChart" role="img" aria-label="詳細三情境預測">詳細資產成長預測。</canvas></div>
+      <div class="chart-wrap-tall"><canvas id="modelChart"></canvas></div>
     </div>
   </div>
   <div class="panel" style="margin-top:1rem;">
-    <div class="panel-title">失業壓力測試</div>
+    <div class="panel-title">失業壓力測試（發生於 目前年齡+5 年）</div>
     <div class="grid4" id="model-stress"></div>
   </div>
 </div>
 
-<!-- ══════════════════ GUIDE ══════════════════ -->
+<!-- ══ GUIDE ══ -->
 <div id="page-guide" class="page">
   <div class="grid2">
     <div class="panel">
       <div class="panel-title">如何使用</div>
-      <div style="font-size:.82rem;color:var(--text2);line-height:2;">
+      <div style="font-size:.85rem;color:var(--text2);line-height:2;">
         <div class="section-title">第一步：輸入資產</div>
-        <p>到「資產輸入」頁填入你的各類資產數字，單位為萬元。如果有信貸共投，先到「信貸試算」頁計算個人份額，再填回資產輸入頁。</p>
-        <hr>
-        <div class="section-title">第二步：設定參數</div>
-        <p>填入目前年齡、退休目標年齡、每月生活支出、每月儲蓄、預期報酬率、安全提領率（SWR）。</p>
-        <hr>
-        <div class="section-title">第三步：儲存</div>
-        <p>點右上角「儲存資料」，數字會存在你的瀏覽器本地。下次開啟同一個網址，資料還會在。</p>
-        <hr>
-        <div class="section-title">第四步：查看結果</div>
-        <p>回到「儀表板」查看 FIRE 進度、成長預測圖、壓力測試；到「FIRE 模型」頁可拖拉滑桿動態調整。</p>
+        <p>到「資產輸入」頁填入各類資產。美股請填美元金額，系統自動以即時匯率換算台幣。如有信貸共投，先到「信貸試算」頁計算個人份額。</p>
+        <hr class="div">
+        <div class="section-title">第二步：記錄收入</div>
+        <p>到「收入記錄」頁輸入每年月薪與獎金，系統自動繪製成長曲線並計算年均調薪幅度。</p>
+        <hr class="div">
+        <div class="section-title">第三步：設定 FIRE 目標</div>
+        <p>預設由「月支出 ÷ SWR」自動計算。若有特定目標金額，在資產輸入頁勾選「手動設定」並填入。</p>
+        <hr class="div">
+        <div class="section-title">第四步：儲存</div>
+        <p>點右上角「儲存資料」，數字存在瀏覽器本地。同一裝置同一瀏覽器下次開啟仍在。</p>
       </div>
     </div>
     <div class="panel">
       <div class="panel-title">名詞說明</div>
-      <div style="font-size:.78rem;color:var(--text2);line-height:1.9;">
+      <div style="font-size:.82rem;color:var(--text2);line-height:1.9;">
         <div class="section-title">FIRE</div>
-        <p>Financial Independence, Retire Early，財務自由提早退休。核心概念是累積足夠資產，讓投資報酬可以支付生活所需，不再依賴勞動收入。</p>
-        <hr>
-        <div class="section-title">4% 法則 / 安全提領率（SWR）</div>
-        <p>每年從資產中提領不超過總額的 4%，歷史回測顯示資產可支撐 30 年以上。退休超過 30 年，建議降至 3.5%。</p>
-        <hr>
-        <div class="section-title">FIRE 目標計算</div>
-        <p>目標 = 年生活支出 ÷ 提領率<br>例如月支出 8 萬 → 年支出 96 萬 → 目標 = 96 ÷ 4% = 2,400 萬</p>
-        <hr>
+        <p>Financial Independence, Retire Early。累積足夠資產使投資報酬可支付生活所需，不再依賴勞動收入。</p>
+        <hr class="div">
+        <div class="section-title">4% 法則 / SWR</div>
+        <p>每年提領不超過總資產的 4%，歷史回測可支撐 30 年以上。退休超過 30 年建議降至 3.5%。</p>
+        <hr class="div">
+        <div class="section-title">FIRE 目標公式</div>
+        <p>目標 = 年生活支出 ÷ 提領率<br>月支出 0.8 萬 → 年 9.6 萬 → 目標 = 9.6 ÷ 4% = 240 萬</p>
+        <hr class="div">
         <div class="section-title">信貸個人份額</div>
-        <p>（信貸市值 − 未償還本金 − 總利息）÷ 共同人數<br>未償本金是真正要還給銀行的錢，必須扣除才是真實淨值。</p>
-        <hr>
-        <div class="section-title">壓力測試</div>
-        <p>模擬在 40 歲（目前年齡 +5 年）發生失業或降薪，預測退休時資產是否仍能達標。</p>
+        <p>（信貸市值 − 未償本金 − 總利息）÷ 人數<br>未償本金是真正要還給銀行的部分，必須扣除。</p>
+        <hr class="div">
+        <div class="section-title">匯率說明</div>
+        <p>美股換算使用 frankfurter.app 即時匯率。若網路無法取得，顯示上次快取值（預設 31.5）。</p>
       </div>
     </div>
   </div>
 </div>
 
 </div><!-- end .main -->
-
 <div class="toast" id="toast"></div>
 
 <script>
+// ── DEFAULTS (÷10 of real values) ──
 const DEFAULTS = {
   age:35, retire:50, exp:0.8, save:0.6, ret:7.0, swr:4.0,
-  cash:7.07, tw:39.8, us:10.2, bond:2.7, joint:3.8, prop:11.12, other:0, credit:18.75
+  cash:7.07, tw:39.8, usUsd:3278, bond:2.7, joint:3.8, prop:11.12, other:0, credit:18.75,
+  fireOverride:false, fireTarget:240,
+  customAssets:[], // [{name,value}]
+  incomeRows:[], // [{year,monthly,bonus}]
 };
 
-const FIELDS = ['age','retire','exp','save','ret','swr','cash','tw','us','bond','joint','prop','other','credit'];
+let FX = parseFloat(localStorage.getItem('fx_cache')) || 31.5;
+let dashChart=null, modelChart=null, incomeChart=null;
+let toastTimer=null;
 
-let dashChart = null, modelChart = null;
+// ── FX ──
+async function fetchFX() {
+  try {
+    const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=TWD');
+    const d = await r.json();
+    if (d.rates && d.rates.TWD) {
+      FX = d.rates.TWD;
+      localStorage.setItem('fx_cache', FX);
+    }
+  } catch(e) { /* use cache */ }
+  document.getElementById('fx-rate').textContent = FX.toFixed(2);
+  updateUSConvert();
+}
 
+function updateUSConvert() {
+  const usd = parseFloat(document.getElementById('in-us-usd')?.value) || 0;
+  const twd = (usd * FX / 10000);
+  const el = document.getElementById('us-twd-display');
+  if (el) el.textContent = twd.toFixed(2) + ' 萬元';
+}
+
+// ── HELPERS ──
+function f(n) {
+  const x = Math.round(n*100)/100;
+  return x % 1 === 0 ? x.toLocaleString() : x.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:2});
+}
+function fc(cls){ return cls==='green'?'color:var(--green)':cls==='red'?'color:var(--red)':cls==='amber'?'color:var(--amber)':''; }
+
+// ── CUSTOM ASSETS ──
+function addCustomAsset(name='',value='') {
+  const c = document.getElementById('custom-assets-container');
+  const id = 'ca-'+Date.now();
+  const div = document.createElement('div');
+  div.className='custom-asset-row'; div.id=id;
+  div.innerHTML=`
+    <input class="field-input custom-asset-name" type="text" placeholder="資產名稱" value="${name}">
+    <input class="field-input" type="number" step="0.01" min="0" placeholder="0.00" value="${value}">
+    <span class="field-unit">萬元</span>
+    <button class="btn-icon" onclick="document.getElementById('${id}').remove()" title="刪除">×</button>
+  `;
+  c.appendChild(div);
+}
+
+function getCustomAssets() {
+  const rows = document.querySelectorAll('.custom-asset-row');
+  const out = [];
+  rows.forEach(r=>{
+    const inputs = r.querySelectorAll('input');
+    const name = inputs[0].value.trim();
+    const val  = parseFloat(inputs[1].value)||0;
+    if (name) out.push({name, value:val});
+  });
+  return out;
+}
+
+function renderCustomAssets(arr) {
+  document.getElementById('custom-assets-container').innerHTML='';
+  (arr||[]).forEach(a=>addCustomAsset(a.name,a.value));
+}
+
+// ── INCOME ROWS ──
+function addIncomeRow(year='', monthly='', bonus='') {
+  const c = document.getElementById('income-rows-container');
+  const id = 'ir-'+Date.now();
+  const div = document.createElement('div');
+  div.className='income-row'; div.id=id;
+  div.innerHTML=`
+    <input class="field-input" type="number" placeholder="${new Date().getFullYear()}" value="${year}" style="text-align:center;">
+    <div class="field-row"><input class="field-input" type="number" step="0.1" min="0" placeholder="0.0" value="${monthly}" oninput="renderIncomeChart()"><span class="field-unit" style="font-size:.7rem;">萬</span></div>
+    <div class="field-row"><input class="field-input" type="number" step="0.1" min="0" placeholder="0.0" value="${bonus}" oninput="renderIncomeChart()"><span class="field-unit" style="font-size:.7rem;">萬</span></div>
+    <div style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--green);padding:.55rem .5rem;" id="${id}-total">—</div>
+    <button class="btn-icon" onclick="document.getElementById('${id}').remove();renderIncomeChart();" title="刪除">×</button>
+  `;
+  c.appendChild(div);
+  updateIncomeRowTotal(id);
+}
+
+function updateIncomeRowTotal(id) {
+  const row = document.getElementById(id);
+  if (!row) return;
+  const inputs = row.querySelectorAll('input[type=number]');
+  const m = parseFloat(inputs[1]?.value)||0;
+  const b = parseFloat(inputs[2]?.value)||0;
+  const el = document.getElementById(id+'-total');
+  if (el) el.textContent = f(m*12+b)+' 萬';
+}
+
+function getIncomeRows() {
+  const rows = document.querySelectorAll('.income-row');
+  const out = [];
+  rows.forEach(r=>{
+    const inputs = r.querySelectorAll('input[type=number]');
+    const year    = parseInt(inputs[0]?.value)||0;
+    const monthly = parseFloat(inputs[1]?.value)||0;
+    const bonus   = parseFloat(inputs[2]?.value)||0;
+    if (year>0) out.push({year,monthly,bonus});
+    const id = r.id;
+    updateIncomeRowTotal(id);
+  });
+  return out.sort((a,b)=>a.year-b.year);
+}
+
+function renderIncomeRows(arr) {
+  document.getElementById('income-rows-container').innerHTML='';
+  (arr||[]).forEach(a=>addIncomeRow(a.year,a.monthly,a.bonus));
+  if ((arr||[]).length===0) addIncomeRow(new Date().getFullYear(),'','');
+}
+
+function renderIncomeChart() {
+  const rows = getIncomeRows();
+  if (rows.length===0) { if(incomeChart){incomeChart.destroy();incomeChart=null;} return; }
+  const labels  = rows.map(r=>r.year+'');
+  const annual  = rows.map(r=>Math.round((r.monthly*12+r.bonus)*10)/10);
+  const monthly = rows.map(r=>r.monthly);
+
+  if (incomeChart) incomeChart.destroy();
+  incomeChart = new Chart(document.getElementById('incomeChart'),{
+    type:'bar',
+    data:{labels, datasets:[
+      {label:'年收入',data:annual,backgroundColor:'rgba(78,202,139,0.25)',borderColor:'#4eca8b',borderWidth:1.5,borderRadius:4,yAxisID:'y'},
+      {label:'月薪',data:monthly,type:'line',borderColor:'#5b9cf6',borderWidth:2,pointRadius:4,fill:false,tension:0.3,yAxisID:'y2',pointBackgroundColor:'#5b9cf6',pointBorderColor:'#0f0f11',pointBorderWidth:1.5}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{color:'#a09d98',font:{size:11}}},
+        tooltip:{backgroundColor:'#1e1e22',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#a09d98',bodyColor:'#ffffff',callbacks:{label:c=>c.dataset.label+': '+f(c.raw)+'萬'}}
+      },
+      scales:{
+        x:{ticks:{color:'#a09d98',font:{size:12}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}},
+        y:{ticks:{callback:v=>f(v)+'萬',color:'#a09d98',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'},title:{display:true,text:'年收入（萬）',color:'#a09d98',font:{size:11}}},
+        y2:{position:'right',ticks:{callback:v=>f(v)+'萬',color:'#5b9cf6',font:{size:11}},grid:{display:false},border:{color:'rgba(255,255,255,0.1)'},title:{display:true,text:'月薪（萬）',color:'#5b9cf6',font:{size:11}}}
+      }
+    }
+  });
+
+  // Stats
+  let statsHtml = '';
+  if (rows.length>=2) {
+    const first = annual[0], last = annual[annual.length-1];
+    const totalGrowth = ((last-first)/first*100).toFixed(1);
+    const years = rows[rows.length-1].year - rows[0].year;
+    const cagr = years>0 ? ((Math.pow(last/first,1/years)-1)*100).toFixed(1) : '—';
+    statsHtml=`<div class="grid3">
+      <div class="mcard"><div class="mlabel">起始年收</div><div class="mval">${f(first)} 萬</div></div>
+      <div class="mcard"><div class="mlabel">最新年收</div><div class="mval green">${f(last)} 萬</div></div>
+      <div class="mcard"><div class="mlabel">年均成長率 CAGR</div><div class="mval amber">${cagr}%</div></div>
+    </div>`;
+  }
+  document.getElementById('income-stats').innerHTML=statsHtml;
+}
+
+// ── GET VALUES ──
 function getVals() {
-  const v = {};
-  FIELDS.forEach(k => { v[k] = parseFloat(document.getElementById('in-'+k)?.value) || 0; });
-  v.age   = parseFloat(document.getElementById('in-age').value) || 35;
-  v.retire= parseFloat(document.getElementById('in-retire').value) || 50;
-  v.ret   = parseFloat(document.getElementById('in-ret').value) || 7;
-  v.swr   = parseFloat(document.getElementById('in-swr').value) || 4;
-  v.exp   = parseFloat(document.getElementById('in-exp').value) || 0.8;
-  v.save  = parseFloat(document.getElementById('in-save').value) || 0.6;
-  return v;
+  const g = id => parseFloat(document.getElementById(id)?.value)||0;
+  const usUsd = g('in-us-usd');
+  const usTwd = (usUsd * FX / 10000);
+  const custom = getCustomAssets();
+  const customTotal = custom.reduce((s,a)=>s+a.value,0);
+  const override = document.getElementById('override-toggle')?.checked;
+  const swr = g('in-swr');
+  const exp = g('in-exp');
+  const autoTarget = Math.round(exp*12/(swr/100));
+  const fireTarget = override ? (g('in-fire-target')||autoTarget) : autoTarget;
+
+  return {
+    age:    parseFloat(document.getElementById('in-age')?.value)||35,
+    retire: parseFloat(document.getElementById('in-retire')?.value)||50,
+    exp, save: g('in-save'), ret: g('in-ret'), swr, fireTarget, override,
+    cash: g('in-cash'), tw: g('in-tw'), usTwd, usUsd,
+    bond: g('in-bond'), joint: g('in-joint'), prop: g('in-prop'),
+    other: g('in-other'), credit: g('in-credit'),
+    customAssets: custom, customTotal,
+  };
 }
 
 function totalNW(v) {
-  return v.cash + v.tw + v.us + v.bond + v.joint + v.prop + v.other + v.credit;
+  return v.cash + v.tw + v.usTwd + v.bond + v.joint + v.prop + v.other + v.credit + v.customTotal;
 }
 
-function f(n) { return Math.round(n*10)/10 % 1 === 0 ? Math.round(n).toLocaleString() : (Math.round(n*10)/10).toLocaleString(); }
+function toggleOverride() {
+  const on = document.getElementById('override-toggle').checked;
+  document.getElementById('override-row').style.display = on ? '' : 'none';
+  document.getElementById('auto-target-display').style.display = on ? 'none' : '';
+  updateAutoTarget();
+}
 
+function updateAutoTarget() {
+  const swr = parseFloat(document.getElementById('in-swr')?.value)||4;
+  const exp = parseFloat(document.getElementById('in-exp')?.value)||0;
+  const t = Math.round(exp*12/(swr/100));
+  const el = document.getElementById('auto-target-val');
+  if (el) el.textContent = f(t);
+}
+
+// ── PROJECT ──
 function project(nw, ret, yrs, save) {
-  const r = ret/100; let cur = nw; const a = [cur];
-  for (let y = 0; y < yrs; y++) { cur = cur*(1+r) + save*12; a.push(Math.round(cur*10)/10); }
+  const r=ret/100; let cur=nw; const a=[cur];
+  for(let y=0;y<yrs;y++){cur=cur*(1+r)+save*12; a.push(Math.round(cur*10)/10);}
   return a;
 }
 
+// ── CHART FACTORY ──
 function makeChart(id, base, opt, cons, target, labels, existing) {
-  if (existing) existing.destroy();
-  return new Chart(document.getElementById(id), {
+  if(existing) existing.destroy();
+  return new Chart(document.getElementById(id),{
     type:'line',
-    data:{ labels, datasets:[
+    data:{labels,datasets:[
       {label:'樂觀',data:opt,borderColor:'#5b9cf6',borderWidth:1.5,pointRadius:0,fill:false,tension:0.35},
       {label:'基準',data:base,borderColor:'#4eca8b',borderWidth:2.5,pointRadius:3,fill:false,tension:0.35,pointBackgroundColor:'#4eca8b',pointBorderColor:'#0f0f11',pointBorderWidth:1.5},
       {label:'保守',data:cons,borderColor:'#e05555',borderWidth:1.5,pointRadius:0,fill:false,tension:0.35},
-      {label:'目標',data:Array(labels.length).fill(target),borderColor:'#3a3835',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false}
+      {label:'目標',data:Array(labels.length).fill(target),borderColor:'#5a5855',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false}
     ]},
     options:{
       responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{
         backgroundColor:'#1e1e22',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,
-        titleColor:'#8a8680',bodyColor:'#f0ede8',
+        titleColor:'#a09d98',bodyColor:'#ffffff',
         callbacks:{label:c=>c.dataset.label+': '+f(c.raw)+'萬'}
       }},
       scales:{
-        x:{ticks:{autoSkip:true,maxTicksLimit:8,color:'#5a5855',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.07)'}},
-        y:{ticks:{callback:v=>f(v)+'萬',color:'#5a5855',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.07)'}}
+        x:{ticks:{autoSkip:true,maxTicksLimit:9,color:'#a09d98',font:{size:12}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}},
+        y:{ticks:{callback:v=>f(v)+'萬',color:'#a09d98',font:{size:12}},grid:{color:'rgba(255,255,255,0.04)'},border:{color:'rgba(255,255,255,0.1)'}}
       }
     }
   });
 }
 
-function renderDashboard() {
-  const v = getVals();
-  const nw = totalNW(v);
-  const yrs = Math.max(1, v.retire - v.age);
-  const target = Math.round(v.exp * 12 / (v.swr/100));
-  const pct = Math.min(100, Math.round(nw/target*100));
-  const labels = Array.from({length:yrs+1},(_,i)=>v.age+i+'歲');
-  const base = project(nw, v.ret, yrs, v.save);
-  const opt  = project(nw, v.ret+2, yrs, v.save);
-  const cons = project(nw, Math.max(1,v.ret-2), yrs, v.save);
-  const final = base[base.length-1];
-  const gap = final - target;
-  let fireAt = null;
-  for (let y=0; y<=yrs; y++) { if(base[y]>=target){fireAt=y;break;} }
-  const fireStr = fireAt!=null ? (v.age+fireAt)+'歲（'+fireAt+'年後）' : '目標年齡前未達標';
+// ── STRESS ──
+function calcStress(nw, ret, yrs, save, gapYrs, drop) {
+  let cur=nw;
+  for(let y=0;y<yrs;y++){
+    const ig=y>=5&&y<5+gapYrs;
+    cur=cur*(1+ret/100)+(ig?0:save*(1-drop))*12;
+  }
+  return Math.round(cur*10)/10;
+}
 
-  document.getElementById('dash-top').innerHTML = `
+// ── DASHBOARD ──
+function renderDashboard() {
+  const v=getVals(); const nw=totalNW(v);
+  const yrs=Math.max(1,v.retire-v.age);
+  const target=v.fireTarget;
+  const pct=Math.min(100,Math.round(nw/target*100));
+  const labels=Array.from({length:yrs+1},(_,i)=>v.age+i+'歲');
+  const base=project(nw,v.ret,yrs,v.save);
+  const opt=project(nw,v.ret+2,yrs,v.save);
+  const cons=project(nw,Math.max(1,v.ret-2),yrs,v.save);
+  const final=base[base.length-1];
+  const gap=final-target;
+  let fireAt=null;
+  for(let y=0;y<=yrs;y++){if(base[y]>=target){fireAt=y;break;}}
+  const fireStr=fireAt!=null?(v.age+fireAt)+'歲（'+fireAt+'年後）':'目標年齡前未達標';
+  const fireCls=fireAt!=null&&v.age+fireAt<=v.retire?'green':'amber';
+
+  document.getElementById('dash-top').innerHTML=`
     <div class="mcard"><div class="mlabel">合計資產</div><div class="mval green">${f(nw)} 萬</div></div>
     <div class="mcard"><div class="mlabel">FIRE 目標</div><div class="mval blue">${f(target)} 萬</div></div>
     <div class="mcard"><div class="mlabel">距離目標</div><div class="mval amber">${f(Math.max(0,target-nw))} 萬</div></div>
-    <div class="mcard"><div class="mlabel">預計達標</div><div class="mval ${fireAt!=null&&v.age+fireAt<=v.retire?'green':'amber'}">${fireStr}</div></div>
+    <div class="mcard"><div class="mlabel">預計達標</div><div class="mval ${fireCls}">${fireStr}</div></div>
   `;
-  document.getElementById('dash-pct').textContent = pct+'%';
-  document.getElementById('dash-bar').style.width = pct+'%';
-  document.getElementById('dash-progress-label').textContent = 'FIRE 進度（目前 '+f(nw)+'萬 / 目標 '+f(target)+'萬）';
+  document.getElementById('dash-pct').textContent=pct+'%';
+  document.getElementById('dash-bar').style.width=pct+'%';
+  document.getElementById('dash-progress-label').textContent='FIRE 進度（'+f(nw)+' 萬 / 目標 '+f(target)+' 萬）';
 
-  document.getElementById('dash-assets').innerHTML = `
+  let assetHtml=`
     <div class="asset-row"><span class="ak">台幣現金</span><span class="av">${f(v.cash)} 萬</span></div>
     <div class="asset-row"><span class="ak">台股（個人）</span><span class="av">${f(v.tw)} 萬</span></div>
-    <div class="asset-row"><span class="ak">美股</span><span class="av">${f(v.us)} 萬</span></div>
+    <div class="asset-row"><span class="ak">美股（$${v.usUsd.toLocaleString()} × ${FX.toFixed(1)}）</span><span class="av">${f(v.usTwd)} 萬</span></div>
     <div class="asset-row"><span class="ak">債券</span><span class="av">${f(v.bond)} 萬</span></div>
     <div class="asset-row"><span class="ak">共同存款</span><span class="av">${f(v.joint)} 萬</span></div>
     <div class="asset-row"><span class="ak">房產</span><span class="av">${f(v.prop)} 萬</span></div>
     <div class="asset-row"><span class="ak">信貸個人份額</span><span class="av">${f(v.credit)} 萬</span></div>
-    <div class="asset-row total"><span class="ak">合計</span><span class="av">${f(nw)} 萬</span></div>
   `;
+  v.customAssets.forEach(a=>{
+    assetHtml+=`<div class="asset-row"><span class="ak">${a.name}</span><span class="av">${f(a.value)} 萬</span></div>`;
+  });
+  assetHtml+=`<div class="asset-row total"><span class="ak">合計</span><span class="av">${f(nw)} 萬</span></div>`;
+  document.getElementById('dash-assets').innerHTML=assetHtml;
 
-  function projStress(gapYrs, drop) {
-    let cur = nw;
-    for (let y=0; y<yrs; y++) {
-      const inGap = y>=5 && y<5+gapYrs;
-      cur = cur*(1+v.ret/100) + (inGap?0:v.save*(1-drop))*12;
-    }
-    return Math.round(cur*10)/10;
-  }
-  const s1=projStress(1,0),s2=projStress(2,0),s3=projStress(0,0.3),buf=Math.round(v.exp*24*10)/10;
+  const s1=calcStress(nw,v.ret,yrs,v.save,1,0);
+  const s2=calcStress(nw,v.ret,yrs,v.save,2,0);
+  const s3=calcStress(nw,v.ret,yrs,v.save,0,0.3);
+  const buf=Math.round(v.exp*24*10)/10;
   function sc(x){return x>=target?'green':x>=target*.85?'amber':'red';}
   document.getElementById('dash-stress').innerHTML=`
     <div class="mcard"><div class="mlabel">失業 1 年</div><div class="mval ${sc(s1)}">${f(s1)} 萬</div></div>
@@ -545,33 +747,27 @@ function renderDashboard() {
     <div class="mcard"><div class="mlabel">降薪 30%</div><div class="mval ${sc(s3)}">${f(s3)} 萬</div></div>
     <div class="mcard"><div class="mlabel">建議現金緩衝</div><div class="mval amber">${f(buf)} 萬</div></div>
   `;
-
-  const gapCls = gap>=0?'green':'red';
-  document.getElementById('dash-risks').innerHTML = `
-    <div class="risk-item"><span class="risk-badge mid">中</span><div><div class="risk-title">資產集中風險</div><div class="risk-note">單一資產佔比過高時需注意分散</div></div></div>
-    <div class="risk-item"><span class="risk-badge mid">中</span><div><div class="risk-title">中年失業風險（40–45歲）</div><div class="risk-note">建議維持 2 年現金緩衝桶 ${f(buf)} 萬</div></div></div>
+  const gapCls=gap>=0?'green':'red';
+  document.getElementById('dash-risks').innerHTML=`
+    <div class="risk-item"><span class="risk-badge mid">中</span><div><div class="risk-title">資產集中風險</div><div class="risk-note">單一資產佔比超過 40% 時需分散</div></div></div>
+    <div class="risk-item"><span class="risk-badge mid">中</span><div><div class="risk-title">中年失業風險（40–45歲）</div><div class="risk-note">建議現金緩衝桶 ${f(buf)} 萬（2年支出）</div></div></div>
     <div class="risk-item"><span class="risk-badge mid">中</span><div><div class="risk-title">長壽風險</div><div class="risk-note">退休超過 30 年建議 SWR 降至 3.5%</div></div></div>
-    <div class="risk-item"><span class="risk-badge low">低</span><div><div class="risk-title">基準情境退休資產</div><div class="risk-note"><span style="color:var(--${gapCls});font-family:DM Mono,monospace">${f(final)} 萬</span>（${gap>=0?'超額 +'+f(gap)+'萬':'缺口 '+f(gap)+'萬'}）</div></div></div>
+    <div class="risk-item"><span class="risk-badge ${gap>=0?'low':'mid'}">${gap>=0?'低':'中'}</span><div><div class="risk-title">基準情境退休資產</div><div class="risk-note" style="${fc(gapCls)};font-family:'DM Mono',monospace;">${f(final)} 萬（${gap>=0?'超額 +'+f(gap):'缺口 '+f(gap)}萬）</div></div></div>
   `;
-
-  dashChart = makeChart('dashChart', base, opt, cons, target, labels, dashChart);
+  dashChart=makeChart('dashChart',base,opt,cons,target,labels,dashChart);
 }
 
+// ── MODEL ──
 function renderModel() {
-  const v = getVals();
-  const nw = totalNW(v);
-  const yrs = Math.max(1, v.retire - v.age);
-  const target = Math.round(v.exp * 12 / (v.swr/100));
-
-  const sliderDefs = [
-    {id:'sl-retire', label:'退休目標年齡', min:30, max:80, step:1, val:v.retire, unit:'歲', key:'retire'},
-    {id:'sl-exp',    label:'月生活支出（萬）', min:0.5, max:25, step:0.5, val:v.exp,   unit:'萬', key:'exp'},
-    {id:'sl-ret',    label:'年投資報酬率（%）', min:1, max:15, step:0.5, val:v.ret,   unit:'%', key:'ret'},
-    {id:'sl-swr',    label:'安全提領率（%）',   min:2, max:6,  step:0.1, val:v.swr,   unit:'%', key:'swr'},
-    {id:'sl-save',   label:'每月新增儲蓄（萬）', min:0, max:20, step:0.5, val:v.save,  unit:'萬', key:'save'},
+  const v=getVals(); const nw=totalNW(v);
+  const sliderDefs=[
+    {id:'sl-retire',label:'退休目標年齡',min:30,max:80,step:1,val:v.retire,unit:'歲',key:'retire'},
+    {id:'sl-exp',label:'月生活支出（萬）',min:0.5,max:25,step:0.5,val:v.exp,unit:'萬',key:'exp'},
+    {id:'sl-ret',label:'年投資報酬率（%）',min:1,max:15,step:0.5,val:v.ret,unit:'%',key:'ret'},
+    {id:'sl-swr',label:'安全提領率（%）',min:2,max:6,step:0.1,val:v.swr,unit:'%',key:'swr'},
+    {id:'sl-save',label:'每月儲蓄（萬）',min:0,max:20,step:0.5,val:v.save,unit:'萬',key:'save'},
   ];
-
-  document.getElementById('model-sliders').innerHTML = sliderDefs.map(s=>`
+  document.getElementById('model-sliders').innerHTML=sliderDefs.map(s=>`
     <div class="slider-row">
       <label>${s.label}</label>
       <input type="range" id="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}">
@@ -579,176 +775,185 @@ function renderModel() {
     </div>
   `).join('');
 
-  function updateModel() {
-    const localV = {...v};
-    sliderDefs.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (!el) return;
-      localV[s.key] = parseFloat(el.value);
-      document.getElementById(s.id+'-v').textContent = el.value + ' ' + s.unit;
+  function update(){
+    const lv={...v};
+    sliderDefs.forEach(s=>{
+      const el=document.getElementById(s.id); if(!el)return;
+      lv[s.key]=parseFloat(el.value);
+      document.getElementById(s.id+'-v').textContent=el.value+' '+s.unit;
     });
-    const localYrs = Math.max(1, localV.retire - localV.age);
-    const localTarget = Math.round(localV.exp * 12 / (localV.swr/100));
-    const localLabels = Array.from({length:localYrs+1},(_,i)=>localV.age+i+'歲');
-    const base = project(nw, localV.ret, localYrs, localV.save);
-    const opt  = project(nw, localV.ret+2, localYrs, localV.save);
-    const cons = project(nw, Math.max(1,localV.ret-2), localYrs, localV.save);
-    const final = base[base.length-1];
-    const gap = final - localTarget;
-    const gc = gap>=0?'green':'red';
-    let fireAt = null;
-    for(let y=0;y<=localYrs;y++){if(base[y]>=localTarget){fireAt=y;break;}}
-    const fireStr = fireAt!=null?(localV.age+fireAt)+'歲（'+fireAt+'年後）':'未達標';
-
+    const yrs=Math.max(1,lv.retire-lv.age);
+    const target=v.override?v.fireTarget:Math.round(lv.exp*12/(lv.swr/100));
+    const labels=Array.from({length:yrs+1},(_,i)=>lv.age+i+'歲');
+    const base=project(nw,lv.ret,yrs,lv.save);
+    const opt=project(nw,lv.ret+2,yrs,lv.save);
+    const cons=project(nw,Math.max(1,lv.ret-2),yrs,lv.save);
+    const final=base[base.length-1];
+    const gap=final-target;
+    const gc=gap>=0?'green':'red';
+    let fireAt=null;
+    for(let y=0;y<=yrs;y++){if(base[y]>=target){fireAt=y;break;}}
+    const fireStr=fireAt!=null?(lv.age+fireAt)+'歲（'+fireAt+'年後）':'未達標';
+    const fireCls=fireAt!=null&&lv.age+fireAt<=lv.retire?'green':'amber';
     document.getElementById('model-metrics').innerHTML=`
-      <div class="mcard"><div class="mlabel">FIRE 目標</div><div class="mval blue">${f(localTarget)} 萬</div></div>
+      <div class="mcard"><div class="mlabel">FIRE 目標</div><div class="mval blue">${f(target)} 萬</div></div>
       <div class="mcard"><div class="mlabel">退休時資產（基準）</div><div class="mval ${gc}">${f(final)} 萬</div></div>
       <div class="mcard"><div class="mlabel">缺口 / 超額</div><div class="mval ${gc}">${gap>=0?'+'+f(gap):f(gap)} 萬</div></div>
-      <div class="mcard"><div class="mlabel">預計達標年齡</div><div class="mval ${fireAt&&localV.age+fireAt<=localV.retire?'green':'amber'}">${fireStr}</div></div>
+      <div class="mcard"><div class="mlabel">預計達標年齡</div><div class="mval ${fireCls}">${fireStr}</div></div>
     `;
-
-    function ps(gapYrs,drop){let cur=nw;for(let y=0;y<localYrs;y++){const ig=y>=5&&y<5+gapYrs;cur=cur*(1+localV.ret/100)+(ig?0:localV.save*(1-drop))*12;}return Math.round(cur*10)/10;}
-    const s1=ps(1,0),s2=ps(2,0),s3=ps(0,0.3),buf=Math.round(localV.exp*24*10)/10;
-    function sc(x){return x>=localTarget?'green':x>=localTarget*.85?'amber':'red';}
+    const s1=calcStress(nw,lv.ret,yrs,lv.save,1,0);
+    const s2=calcStress(nw,lv.ret,yrs,lv.save,2,0);
+    const s3=calcStress(nw,lv.ret,yrs,lv.save,0,0.3);
+    const buf=Math.round(lv.exp*24*10)/10;
+    function sc(x){return x>=target?'green':x>=target*.85?'amber':'red';}
     document.getElementById('model-stress').innerHTML=`
-      <div class="mcard"><div class="mlabel">失業 1 年（+5yr）</div><div class="mval ${sc(s1)}">${f(s1)} 萬</div></div>
-      <div class="mcard"><div class="mlabel">失業 2 年（+5yr）</div><div class="mval ${sc(s2)}">${f(s2)} 萬</div></div>
+      <div class="mcard"><div class="mlabel">失業 1 年</div><div class="mval ${sc(s1)}">${f(s1)} 萬</div></div>
+      <div class="mcard"><div class="mlabel">失業 2 年</div><div class="mval ${sc(s2)}">${f(s2)} 萬</div></div>
       <div class="mcard"><div class="mlabel">永久降薪 30%</div><div class="mval ${sc(s3)}">${f(s3)} 萬</div></div>
       <div class="mcard"><div class="mlabel">建議現金緩衝</div><div class="mval amber">${f(buf)} 萬</div></div>
     `;
-
-    modelChart = makeChart('modelChart', base, opt, cons, localTarget, localLabels, modelChart);
+    modelChart=makeChart('modelChart',base,opt,cons,target,labels,modelChart);
   }
-
-  sliderDefs.forEach(s => {
-    const el = document.getElementById(s.id);
-    if (el) el.addEventListener('input', updateModel);
-  });
-  updateModel();
+  sliderDefs.forEach(s=>{const el=document.getElementById(s.id);if(el)el.addEventListener('input',update);});
+  update();
 }
 
+// ── CREDIT ──
 function calcCredit() {
-  const loan    = parseFloat(document.getElementById('cr-loan').value)||0;
-  const rate    = parseFloat(document.getElementById('cr-rate').value)||0;
-  const term    = parseInt(document.getElementById('cr-term').value)||1;
-  const paid    = parseInt(document.getElementById('cr-paid').value)||0;
-  const mkt     = parseFloat(document.getElementById('cr-mkt').value)||0;
-  const persons = parseInt(document.getElementById('cr-persons').value)||2;
-
-  const mr = rate/100/12;
-  const monthly = mr===0 ? loan/term : loan * (mr * Math.pow(1+mr,term)) / (Math.pow(1+mr,term)-1);
-  const totalPay = monthly * term;
-  const totalInt = totalPay - loan;
-
-  let bal = loan;
-  for (let i=0; i<paid; i++) {
-    const intPart = bal * mr;
-    const prinPart = monthly - intPart;
-    bal = Math.max(0, bal - prinPart);
-  }
-  const remaining = bal;
-  const paidInt = paid * monthly - (loan - bal);
-  const totalIntCalc = totalInt;
-  const netVal = mkt - remaining - totalIntCalc;
-  const personal = netVal / persons;
-
-  document.getElementById('cr-result').innerHTML = `
-    <div class="credit-line"><span class="ck">月付金額</span><span class="cv">${(monthly*10000).toLocaleString(undefined,{maximumFractionDigits:0})} 元</span></div>
-    <div class="credit-line"><span class="ck">全期總利息</span><span class="cv" style="color:var(--red)">-${f(totalIntCalc)} 萬</span></div>
-    <div class="credit-line"><span class="ck">已還 ${paid} 期 / 剩餘 ${term-paid} 期</span><span class="cv"></span></div>
-    <div class="credit-line"><span class="ck">未償還本金</span><span class="cv" style="color:var(--red)">-${f(remaining)} 萬</span></div>
+  const loan=parseFloat(document.getElementById('cr-loan').value)||0;
+  const rate=parseFloat(document.getElementById('cr-rate').value)||0;
+  const term=parseInt(document.getElementById('cr-term').value)||1;
+  const paid=parseInt(document.getElementById('cr-paid').value)||0;
+  const mkt=parseFloat(document.getElementById('cr-mkt').value)||0;
+  const persons=parseInt(document.getElementById('cr-persons').value)||2;
+  const mr=rate/100/12;
+  const monthly=mr===0?loan/term:loan*(mr*Math.pow(1+mr,term))/(Math.pow(1+mr,term)-1);
+  const totalInt=monthly*term-loan;
+  let bal=loan;
+  for(let i=0;i<paid;i++){const ip=bal*mr;bal=Math.max(0,bal-(monthly-ip));}
+  const netVal=mkt-bal-totalInt;
+  const personal=netVal/persons;
+  document.getElementById('cr-result').innerHTML=`
+    <div class="credit-line"><span class="ck">月付金額</span><span class="cv">${Math.round(monthly*10000).toLocaleString()} 元</span></div>
+    <div class="credit-line"><span class="ck">全期總利息</span><span class="cv" style="color:var(--red)">-${f(totalInt)} 萬</span></div>
+    <div class="credit-line"><span class="ck">已還 ${paid} 期 / 剩 ${term-paid} 期</span><span class="cv"></span></div>
+    <div class="credit-line"><span class="ck">未償還本金</span><span class="cv" style="color:var(--red)">-${f(bal)} 萬</span></div>
     <div class="credit-line"><span class="ck">持倉市值</span><span class="cv">${f(mkt)} 萬</span></div>
-    <div class="credit-line"><span class="ck">共同淨值（市值−本金−利息）</span><span class="cv" style="color:${netVal>=0?'var(--green)':'var(--red)'}">${f(netVal)} 萬</span></div>
-    <div class="credit-line"><span class="ck">個人份額（÷${persons}人）</span><span class="cv" style="color:${personal>=0?'var(--green)':'var(--red)'}">${f(personal)} 萬</span></div>
+    <div class="credit-line"><span class="ck">共同淨值</span><span class="cv" style="${netVal>=0?'color:var(--green)':'color:var(--red)'}">${f(netVal)} 萬</span></div>
+    <div class="credit-line"><span class="ck">個人份額（÷${persons}人）</span><span class="cv" style="${personal>=0?'color:var(--green)':'color:var(--red)'}">${f(personal)} 萬</span></div>
   `;
 }
 
 function applyCreditToInput() {
-  const persons = parseInt(document.getElementById('cr-persons').value)||2;
-  const loan    = parseFloat(document.getElementById('cr-loan').value)||0;
-  const rate    = parseFloat(document.getElementById('cr-rate').value)||0;
-  const term    = parseInt(document.getElementById('cr-term').value)||1;
-  const paid    = parseInt(document.getElementById('cr-paid').value)||0;
-  const mkt     = parseFloat(document.getElementById('cr-mkt').value)||0;
-  const mr = rate/100/12;
-  const monthly = mr===0 ? loan/term : loan*(mr*Math.pow(1+mr,term))/(Math.pow(1+mr,term)-1);
+  const loan=parseFloat(document.getElementById('cr-loan').value)||0;
+  const rate=parseFloat(document.getElementById('cr-rate').value)||0;
+  const term=parseInt(document.getElementById('cr-term').value)||1;
+  const paid=parseInt(document.getElementById('cr-paid').value)||0;
+  const mkt=parseFloat(document.getElementById('cr-mkt').value)||0;
+  const persons=parseInt(document.getElementById('cr-persons').value)||2;
+  const mr=rate/100/12;
+  const monthly=mr===0?loan/term:loan*(mr*Math.pow(1+mr,term))/(Math.pow(1+mr,term)-1);
+  const totalInt=monthly*term-loan;
   let bal=loan;
   for(let i=0;i<paid;i++){const ip=bal*mr;bal=Math.max(0,bal-(monthly-ip));}
-  const totalInt=(monthly*term)-loan;
-  const personal=Math.round((mkt-bal-totalInt)/persons*10)/10;
-  document.getElementById('in-credit').value = Math.max(0,personal);
+  const personal=Math.round((mkt-bal-totalInt)/persons*100)/100;
+  document.getElementById('in-credit').value=Math.max(0,personal);
   showToast('信貸個人份額 '+f(Math.max(0,personal))+' 萬 已填入資產輸入');
-  switchTab('input', document.querySelectorAll('.tab')[1]);
+  switchTab('input',document.querySelectorAll('.tab')[1]);
 }
 
+// ── SAVE / LOAD ──
 function saveData() {
-  const d = {};
-  FIELDS.forEach(k => {
-    const el = document.getElementById('in-'+k);
-    if (el) d[k] = el.value;
-  });
-  d.age    = document.getElementById('in-age').value;
-  d.retire = document.getElementById('in-retire').value;
-  d.ret    = document.getElementById('in-ret').value;
-  d.swr    = document.getElementById('in-swr').value;
-  d.exp    = document.getElementById('in-exp').value;
-  d.save   = document.getElementById('in-save').value;
-  localStorage.setItem('fire_data', JSON.stringify(d));
+  const g=id=>parseFloat(document.getElementById(id)?.value)||0;
+  const d={
+    age:document.getElementById('in-age').value,
+    retire:document.getElementById('in-retire').value,
+    exp:document.getElementById('in-exp').value,
+    save:document.getElementById('in-save').value,
+    ret:document.getElementById('in-ret').value,
+    swr:document.getElementById('in-swr').value,
+    cash:document.getElementById('in-cash').value,
+    tw:document.getElementById('in-tw').value,
+    usUsd:document.getElementById('in-us-usd').value,
+    bond:document.getElementById('in-bond').value,
+    joint:document.getElementById('in-joint').value,
+    prop:document.getElementById('in-prop').value,
+    other:document.getElementById('in-other').value,
+    credit:document.getElementById('in-credit').value,
+    fireOverride:document.getElementById('override-toggle').checked,
+    fireTarget:document.getElementById('in-fire-target').value,
+    customAssets:getCustomAssets(),
+    incomeRows:getIncomeRows(),
+  };
+  localStorage.setItem('fire_data',JSON.stringify(d));
   renderDashboard();
-  renderModel();
+  renderIncomeChart();
   showToast('已儲存！儀表板已更新。');
 }
 
 function loadData() {
-  const raw = localStorage.getItem('fire_data');
-  const d = raw ? JSON.parse(raw) : DEFAULTS;
-  const setV = (id, val) => { const el=document.getElementById(id); if(el) el.value=val; };
-  setV('in-age',    d.age    ?? DEFAULTS.age);
-  setV('in-retire', d.retire ?? DEFAULTS.retire);
-  setV('in-exp',    d.exp    ?? DEFAULTS.exp);
-  setV('in-save',   d.save   ?? DEFAULTS.save);
-  setV('in-ret',    d.ret    ?? DEFAULTS.ret);
-  setV('in-swr',    d.swr    ?? DEFAULTS.swr);
-  setV('in-cash',   d.cash   ?? DEFAULTS.cash);
-  setV('in-tw',     d.tw     ?? DEFAULTS.tw);
-  setV('in-us',     d.us     ?? DEFAULTS.us);
-  setV('in-bond',   d.bond   ?? DEFAULTS.bond);
-  setV('in-joint',  d.joint  ?? DEFAULTS.joint);
-  setV('in-prop',   d.prop   ?? DEFAULTS.prop);
-  setV('in-other',  d.other  ?? DEFAULTS.other);
-  setV('in-credit', d.credit ?? DEFAULTS.credit);
+  const raw=localStorage.getItem('fire_data');
+  const d=raw?JSON.parse(raw):DEFAULTS;
+  const sv=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v??'';};
+  sv('in-age',d.age??DEFAULTS.age);
+  sv('in-retire',d.retire??DEFAULTS.retire);
+  sv('in-exp',d.exp??DEFAULTS.exp);
+  sv('in-save',d.save??DEFAULTS.save);
+  sv('in-ret',d.ret??DEFAULTS.ret);
+  sv('in-swr',d.swr??DEFAULTS.swr);
+  sv('in-cash',d.cash??DEFAULTS.cash);
+  sv('in-tw',d.tw??DEFAULTS.tw);
+  sv('in-us-usd',d.usUsd??DEFAULTS.usUsd);
+  sv('in-bond',d.bond??DEFAULTS.bond);
+  sv('in-joint',d.joint??DEFAULTS.joint);
+  sv('in-prop',d.prop??DEFAULTS.prop);
+  sv('in-other',d.other??DEFAULTS.other);
+  sv('in-credit',d.credit??DEFAULTS.credit);
+  sv('in-fire-target',d.fireTarget??DEFAULTS.fireTarget);
+  const ov=d.fireOverride??false;
+  document.getElementById('override-toggle').checked=ov;
+  toggleOverride();
+  renderCustomAssets(d.customAssets??[]);
+  renderIncomeRows(d.incomeRows??[]);
+  updateAutoTarget();
+  updateUSConvert();
 }
 
 function resetData() {
-  if (!confirm('確定要重置為預設值嗎？')) return;
+  if(!confirm('確定要重置為預設值嗎？所有資料將清除。'))return;
   localStorage.removeItem('fire_data');
   loadData();
   renderDashboard();
-  renderModel();
+  renderIncomeChart();
   showToast('已重置為預設值');
 }
 
-function switchTab(name, btn) {
+function switchTab(name,btn) {
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   btn.classList.add('active');
-  if (name==='dashboard') renderDashboard();
-  if (name==='model') renderModel();
+  if(name==='dashboard') renderDashboard();
+  if(name==='model') renderModel();
+  if(name==='income') renderIncomeChart();
 }
 
-let toastTimer;
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>t.classList.remove('show'), 2500);
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2500);
 }
 
-loadData();
-calcCredit();
-renderDashboard();
+// ── INIT ──
+document.addEventListener('DOMContentLoaded',()=>{
+  loadData();
+  fetchFX().then(()=>{ renderDashboard(); renderIncomeChart(); });
+  ['in-exp','in-swr'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',updateAutoTarget);
+  });
+});
 </script>
 </body>
 </html>
